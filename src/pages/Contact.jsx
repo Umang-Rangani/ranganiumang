@@ -1,22 +1,66 @@
-
-
+import { useState } from "react";
 import { motion } from "framer-motion";
+import emailjs from "@emailjs/browser";
 import {
   Mail,
   Phone,
   MapPin,
-  ArrowUpRight,
   Send,
   MessageCircle,
+  LoaderCircle,
 } from "lucide-react";
-
-
-// EmailJS 
-// npm install @emailjs/browser
-// id=service_zl05i3o
-// Public Key=B7_uwr-bK665Jedwg
+import Toast from "../components/Toast";
 
 function Contact() {
+  const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState({
+    type: "",
+    message: "",
+  });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (loading) return;
+
+    const form = e.currentTarget;
+
+    setLoading(true);
+    setToast({ type: "", message: "" });
+
+    try {
+      await emailjs.sendForm(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        form,
+        import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+      );
+
+      form.reset();
+
+      setToast({
+        type: "success",
+        message:
+          "Your message has been sent successfully! I'll get back to you soon.",
+      });
+    } catch (error) {
+      console.error("EmailJS Error:", error);
+
+      setToast({
+        type: "error",
+        message: "Something went wrong. Please try again later.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const inputStyle = {
+    background: "var(--bg)",
+    borderColor: "var(--bg)",
+    color: "var(--text)",
+  };
+
   return (
     <section
       className="min-h-screen px-6 py-16 md:py-20"
@@ -25,8 +69,13 @@ function Contact() {
         color: "var(--text)",
       }}
     >
+      <Toast
+        type={toast.type}
+        message={toast.message}
+        onClose={() => setToast({ type: "", message: "" })}
+      />
+
       <div className="mx-auto max-w-7xl">
-        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
@@ -63,9 +112,7 @@ function Contact() {
           </p>
         </motion.div>
 
-        {/* Contact Content */}
         <div className="grid gap-8 md:grid-cols-[0.85fr_1.15fr]">
-          {/* Contact Information */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
@@ -89,7 +136,7 @@ function Contact() {
             <div className="mt-10 space-y-7">
               <a
                 href="mailto:up24419@gmail.com"
-                className="flex items-center gap-4"
+                className="flex items-center gap-4 transition hover:translate-x-1"
               >
                 <div
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
@@ -111,7 +158,10 @@ function Contact() {
                 </div>
               </a>
 
-              <a href="tel:9408209662" className="flex items-center gap-4">
+              <a
+                href="tel:9408209662"
+                className="flex items-center gap-4 transition hover:translate-x-1"
+              >
                 <div
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
                   style={{
@@ -170,7 +220,6 @@ function Contact() {
             </div>
           </motion.div>
 
-          {/* Contact Form UI */}
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
@@ -187,90 +236,113 @@ function Contact() {
               Fill out the form below and let's connect.
             </p>
 
-            <form
-              onSubmit={(e) => e.preventDefault()}
-              className="mt-8 space-y-5"
-            >
+            <form onSubmit={handleSubmit} className="mt-8 space-y-5">
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label className="mb-2 block text-sm font-medium">
+                  <label
+                    htmlFor="from_name"
+                    className="mb-2 block text-sm font-medium"
+                  >
                     Your Name
                   </label>
+
                   <input
+                    id="from_name"
+                    name="from_name"
                     type="text"
                     placeholder="Enter your name"
                     required
+                    minLength={2}
+                    maxLength={100}
+                    autoComplete="name"
                     className="w-full rounded-xl border px-4 py-3 text-sm outline-none transition focus:border-[var(--accent)]"
-                    style={{
-                      background: "var(--bg)",
-                      borderColor: "var(--bg)",
-                      color: "var(--text)",
-                    }}
+                    style={inputStyle}
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium">
+                  <label
+                    htmlFor="reply_to"
+                    className="mb-2 block text-sm font-medium"
+                  >
                     Your Email
                   </label>
+
                   <input
+                    id="reply_to"
+                    name="reply_to"
                     type="email"
                     placeholder="Enter your email"
                     required
+                    maxLength={254}
+                    autoComplete="email"
                     className="w-full rounded-xl border px-4 py-3 text-sm outline-none transition focus:border-[var(--accent)]"
-                    style={{
-                      background: "var(--bg)",
-                      borderColor: "var(--bg)",
-                      color: "var(--text)",
-                    }}
+                    style={inputStyle}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium">
+                <label
+                  htmlFor="subject"
+                  className="mb-2 block text-sm font-medium"
+                >
                   Subject
                 </label>
+
                 <input
+                  id="subject"
+                  name="subject"
                   type="text"
                   placeholder="Enter message subject"
                   required
+                  maxLength={150}
                   className="w-full rounded-xl border px-4 py-3 text-sm outline-none transition focus:border-[var(--accent)]"
-                  style={{
-                    background: "var(--bg)",
-                    borderColor: "var(--bg)",
-                    color: "var(--text)",
-                  }}
+                  style={inputStyle}
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium">
+                <label
+                  htmlFor="message"
+                  className="mb-2 block text-sm font-medium"
+                >
                   Message
                 </label>
+
                 <textarea
+                  id="message"
+                  name="message"
                   rows="5"
                   placeholder="Write your message here..."
                   required
+                  minLength={10}
+                  maxLength={5000}
                   className="w-full resize-none rounded-xl border px-4 py-3 text-sm outline-none transition focus:border-[var(--accent)]"
-                  style={{
-                    background: "var(--bg)",
-                    borderColor: "var(--bg)",
-                    color: "var(--text)",
-                  }}
+                  style={inputStyle}
                 />
               </div>
 
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold transition hover:scale-[1.02]"
+                disabled={loading}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:scale-100"
                 style={{
                   background: "var(--accent)",
                   color: "#ffffff",
                 }}
               >
-                Send Message
-                <Send size={17} />
+                {loading ? (
+                  <>
+                    Sending Message...
+                    <LoaderCircle size={18} className="animate-spin" />
+                  </>
+                ) : (
+                  <>
+                    Send Message
+                    <Send size={17} />
+                  </>
+                )}
               </button>
             </form>
           </motion.div>
