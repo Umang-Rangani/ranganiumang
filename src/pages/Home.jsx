@@ -85,7 +85,7 @@ function Home() {
           {/* Social Links */}
           <div className="mt-9 flex items-center gap-5">
             <Link
-              to="https://github.com/"
+              to="http://github.com/Umang-Rangani"
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
