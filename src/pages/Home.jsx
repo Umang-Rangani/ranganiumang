@@ -84,8 +84,8 @@ function Home() {
 
           {/* Social Links */}
           <div className="mt-9 flex items-center gap-5">
-            <a
-              href="https://github.com/"
+            <Link
+              to="https://github.com/"
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
@@ -99,10 +99,10 @@ function Home() {
               }
             >
               <FaGithub size={23} />
-            </a>
+            </Link>
 
-            <a
-              href="https://linkedin.com/"
+            <Link
+              to="https://linkedin.com/"
               target="_blank"
               rel="noreferrer"
               aria-label="LinkedIn"
@@ -116,7 +116,7 @@ function Home() {
               }
             >
               <FaLinkedin size={23} />
-            </a>
+            </Link>
           </div>
         </motion.div>
 
